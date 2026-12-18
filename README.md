@@ -1,4 +1,4 @@
-# codex 重置监控
+# codex重置监控
 
 > ChatGPT / Codex 额度重置监控通知
 

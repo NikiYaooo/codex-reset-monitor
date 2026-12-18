@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-18T18:24:35.461Z",
+  "data_updated_at": "2026-12-17T17:43:32.794Z",
+  "events": [
+    {
+      "id": 9472,
+      "occurred_at": "2026-12-12T04:09:55.000Z",
+      "type": "regular",
+      "body": "Reset landed. OpenAI did not specify the exact rollout time or which accounts and limits it covered.",
+      "source_url": "https://x.com/thsottiaux/status/2131602423676641488",
+      "author": "thsottiaux",
+      "page": "https://whenaireset.com/openai",
+      "url": "https://whenaireset.com/openai/2026-12-12"
+    },
+    {
+      "id": 10795,
+      "occurred_at": "2026-12-17T00:00:00.000Z",
+      "type": "policy",
+      "body": "OpenAI paused purchases of instant resets in Codex.",
+      "source_url": "https://help.openai.com/en/articles/20001498-how-resets-work-in-codex",
+      "author": "OpenAI",
+      "page": "https://whenaireset.com/openai",
+      "url": "https://whenaireset.com/openai/2026-12-17"
+    },
+    {
+      "id": 4636,
+      "occurred_at": "2026-11-01T23:27:20.000Z",
+      "type": "banked",
+      "body": "Day 28/ Banked 2/2",
+      "source_url": "https://x.com/thsottiaux/status/2117035794678546764",
+      "author": "thsottiaux",
+      "page": "https://whenaireset.com/openai",
+      "url": "https://whenaireset.com/openai/2026-11-01"
+    }
+  ]
+}

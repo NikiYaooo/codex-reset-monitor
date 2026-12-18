@@ -1,0 +1,17 @@
+{
+  "code": "NOT YET",
+  "reason": "codex-reset.com reports no reset today.",
+  "checkedAt": "2026-12-18T18:24:42.718Z",
+  "latestConfirmed": {
+    "confirmedAt": "2026-12-12T04:00:02.000Z",
+    "sourceUrl": "https://codex-reset.com/api/forecast",
+    "summary": "Most recent reset reported by codex-reset.com."
+  },
+  "latestSignal": {
+    "finding": "no_signal",
+    "kind": "global",
+    "sourceUrl": "https://codex-reset.com/api/forecast",
+    "observedAt": "2026-12-18T18:24:42.718Z",
+    "summary": "No reset is reported for the current UTC date."
+  }
+}

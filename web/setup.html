@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Codex 额度重置监控 · 配置向导</title>
+  <link rel="stylesheet" href="/setup.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Codex Reset Monitor">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.7 5.4 13h5.3l-.9 8.3L18.6 11h-5.2l-.2-8.3Z"/></svg>
+      </span>
+      <span class="brand-name">Codex Reset Monitor</span>
+    </a>
+    <div class="topbar-meta">
+      <span class="topbar-pill">本地配置 · 密钥不上传</span>
+      <span class="topbar-version">v1.0</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">SET UP IN ONE PAGE</span>
+        <h1>把额度重置提醒<br><span>送到你的邮箱。</span></h1>
+        <p class="hero-lead">
+          填好通知方式和邮箱，剩下的交给一键部署。部署到 Cloudflare 后，
+          关掉电脑也会每 15 分钟检查一次，只有出现新的重置信号才会发消息。
+        </p>
+        <div class="hero-tags">
+          <span>不读取账号</span>
+          <span>不保存 ChatGPT 凭证</span>
+          <span>支持 SMTP / PushPlus / Telegram</span>
+        </div>
+      </div>
+      <div class="hero-orbit" aria-hidden="true">
+        <div class="orbit-ring orbit-ring-one"></div>
+        <div class="orbit-ring orbit-ring-two"></div>
+        <div class="orbit-core">
+          <svg viewBox="0 0 24 24"><path d="M13.2 2.7 5.4 13h5.3l-.9 8.3L18.6 11h-5.2l-.2-8.3Z"/></svg>
+        </div>
+        <span class="orbit-dot dot-one"></span>
+        <span class="orbit-dot dot-two"></span>
+        <span class="orbit-label label-one">15 min</span>
+        <span class="orbit-label label-two">public data</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <form id="setup-form" class="form-column" autocomplete="off" novalidate>
+        <section class="panel">
+          <div class="panel-heading">
+            <span class="step-number">01</span>
+            <div>
+              <h2>选择通知方式</h2>
+              <p>至少启用一种。可以同时启用多种，通知会发送到所有渠道。</p>
+            </div>
+          </div>
+
+          <div class="channel-grid">
+            <label class="channel-card" data-channel="email">
+              <input type="checkbox" id="email-enabled">
+              <span class="channel-icon mail-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+              </span>
+              <span class="channel-copy">
+                <span class="channel-title">邮件通知 <em>推荐</em></span>
+                <small>QQ、163、Gmail 等常见邮箱</small>
+              </span>
+            </label>
+            <label class="channel-card" data-channel="pushplus">
+              <input type="checkbox" id="pushplus-enabled">
+              <span class="channel-icon push-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.4-.7L4 20l1.2-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
+              </span>
+              <span class="channel-copy">
+                <span class="channel-title">PushPlus</span>
+                <small>微信推送，账号需完成实名</small>
+              </span>
+            </label>
+            <label class="channel-card" data-channel="telegram">
+              <input type="checkbox" id="telegram-enabled">
+              <span class="channel-icon telegram-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-2.6 15.2-6.2-4.6-3.3 2.7.4-4.1L18.7 6 8.8 12.1 4 10.4 21 4Z"/></svg>
+              </span>
+              <span class="channel-copy">
+                <span class="channel-title">Telegram</span>
+                <small>Bot Token + Chat ID</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="channel-panel" id="email-panel">
+            <div class="field-grid">
+              <label class="field">
+                <span>邮箱服务商</span>
+                <select id="email-provider"></select>
+              </label>
+              <label class="field">
+                <span>发件邮箱</span>
+                <input id="email-address" type="email" inputmode="email" placeholder="例如 123456@qq.com">
+              </label>
+              <label class="field field-wide">
+                <span id="email-auth-label">邮箱授权码</span>
+                <div class="secret-input">
+                  <input id="email-authcode" type="password" autocomplete="new-password" placeholder="邮箱服务商生成的授权码">
+                  <button type="button" class="reveal-button" id="reveal-email-secret" aria-label="显示或隐藏授权码">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                  </button>
+                </div>
+                <small class="field-hint" id="email-secret-hint">授权码不是邮箱登录密码。留空表示保留已保存的授权码。</small>
+              </label>
+              <label class="field">
+                <span>收件邮箱</span>
+                <input id="email-recipient" type="text" placeholder="留空则发送给发件邮箱">
+              </label>
+              <label class="field">
+                <span>发件人显示名</span>
+                <input id="email-sender-name" type="text" maxlength="100" placeholder="Codex 重置监控">
+              </label>
+            </div>
+
+            <div class="custom-smtp hidden" id="email-custom">
+              <div class="custom-smtp-head">
+                <strong>自定义 SMTP</strong>
+                <span>企业邮箱或不在列表中的邮箱需要填写。</span>
+              </div>
+              <div class="field-grid">
+                <label class="field">
+                  <span>SMTP 主机</span>
+                  <input id="email-custom-host" type="text" placeholder="smtp.example.com">
+                </label>
+                <label class="field">
+                  <span>端口</span>
+                  <input id="email-custom-port" type="number" min="1" max="65535" inputmode="numeric" placeholder="465">
+                </label>
+                <label class="field">
+                  <span>加密方式</span>
+                  <select id="email-custom-security">
+                    <option value="tls">SSL / TLS（常见 465）</option>
+                    <option value="starttls">STARTTLS（常见 587）</option>
+                    <option value="none">不加密（不推荐）</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="provider-help" id="provider-help"></div>
+          </div>
+
+          <div class="channel-panel hidden" id="pushplus-panel">
+            <div class="warning-box">
+              PushPlus 目前要求账号完成实名认证后才能调用发送接口。如果不想实名，可以直接使用邮件通知。
+            </div>
+            <div class="field-grid">
+              <label class="field field-wide">
+                <span>PushPlus Token</span>
+                <input id="pushplus-token" type="password" autocomplete="new-password" placeholder="用户 Token 或消息 Token">
+                <small class="field-hint" id="pushplus-secret-hint">留空表示保留已保存的 Token。</small>
+              </label>
+              <label class="field">
+                <span>群组编码（可选）</span>
+                <input id="pushplus-topic" type="text" placeholder="不填则只发给自己">
+              </label>
+            </div>
+          </div>
+
+          <div class="channel-panel hidden" id="telegram-panel">
+            <div class="field-grid">
+              <label class="field">
+                <span>Bot Token</span>
+                <input id="telegram-token" type="password" autocomplete="new-password" placeholder="BotFather 给你的 Token">
+                <small class="field-hint" id="telegram-secret-hint">留空表示保留已保存的 Bot Token。</small>
+              </label>
+              <label class="field">
+                <span>Chat ID</span>
+                <input id="telegram-chat-id" type="text" placeholder="例如 123456789">
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <span class="step-number">02</span>
+            <div>
+              <h2>数据源与运行</h2>
+              <p>默认配置适合大多数用户。只有想调整数据源优先级时才需要改这里。</p>
+            </div>
+          </div>
+
+          <div class="source-list" id="source-list">
+            <div class="source-row">
+              <label class="source-check">
+                <input type="checkbox" id="source-codexreset-live">
+                <span>
+                  <strong>codexreset.live</strong>
+                  <small>实时状态 API + 历史表；状态区分已确认、已宣布和推送中</small>
+                </span>
+              </label>
+              <label class="priority-field">
+                <span>优先级</span>
+                <input type="number" id="priority-codexreset-live" min="1" max="3" step="1">
+              </label>
+            </div>
+            <div class="source-row">
+              <label class="source-check">
+                <input type="checkbox" id="source-codex-resets">
+                <span>
+                  <strong>Codex Resets</strong>
+                  <small>codex-resets.com 的公开 API，跟踪 @thsottiaux 的公告</small>
+                </span>
+              </label>
+              <label class="priority-field">
+                <span>优先级</span>
+                <input type="number" id="priority-codex-resets" min="1" max="3" step="1">
+              </label>
+            </div>
+            <div class="source-row">
+              <label class="source-check">
+                <input type="checkbox" id="source-whenaireset">
+                <span>
+                  <strong>WhenAIReset</strong>
+                  <small>whenaireset.com 的公开事件流，作为备用来源</small>
+                </span>
+              </label>
+              <label class="priority-field">
+                <span>优先级</span>
+                <input type="number" id="priority-whenaireset" min="1" max="3" step="1">
+              </label>
+            </div>
+          </div>
+          <p class="inline-note">脚本按优先级从小到大尝试，只用第一个成功返回的源；前一个源失败才降级到下一个。</p>
+
+          <details class="advanced">
+            <summary>
+              <span>高级设置</span>
+              <small>重试、超时和首次运行行为</small>
+            </summary>
+            <div class="field-grid advanced-grid">
+              <label class="field">
+                <span>推送最大尝试次数</span>
+                <input id="setting-max-attempts" type="number" min="1" max="6" step="1">
+                <small class="field-hint">默认 4 次，包含首次发送。</small>
+              </label>
+              <label class="field">
+                <span>重试退避基数（毫秒）</span>
+                <input id="setting-retry-base" type="number" min="0" max="10000" step="100">
+                <small class="field-hint">默认 1000，对应 1s / 2s / 4s 退避。</small>
+              </label>
+              <label class="field">
+                <span>数据源超时（毫秒）</span>
+                <input id="setting-source-timeout" type="number" min="1000" max="30000" step="500">
+                <small class="field-hint">单个公开源的请求超时。</small>
+              </label>
+              <label class="check-field field-wide">
+                <input id="setting-notify-existing" type="checkbox">
+                <span>
+                  <strong>首次运行也推送已有事件</strong>
+                  <small>默认关闭：第一次成功抓取只建立基线，避免一次性收到历史消息。</small>
+                </span>
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <section class="action-panel">
+          <div class="action-copy">
+            <span class="eyebrow">READY WHEN YOU ARE</span>
+            <h2>配置存到本机，密钥交给 Cloudflare Secret。</h2>
+            <p>点击“保存并一键部署”后，页面会调用部署脚本；如果还没登录 Cloudflare，会在浏览器打开授权页。</p>
+          </div>
+          <div class="action-buttons">
+            <button type="button" class="button button-quiet" id="save-button">仅保存配置</button>
+            <button type="button" class="button button-quiet" id="test-button">发送测试通知</button>
+            <button type="button" class="button button-primary" id="deploy-button">
+              <span>保存并一键部署</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <div id="form-message" class="message hidden" role="status" aria-live="polite"></div>
+
+        <section class="panel job-panel hidden" id="job-panel" aria-live="polite">
+          <div class="job-heading">
+            <div>
+              <span class="eyebrow">LIVE OUTPUT</span>
+              <h2 id="job-title">运行日志</h2>
+            </div>
+            <span class="status-pill" id="job-status">运行中</span>
+          </div>
+          <div class="job-hint hidden" id="job-hint">
+            如果浏览器弹出了 Cloudflare 授权页面，请登录并点击 <strong>Allow</strong>。完成后日志会自动继续。
+          </div>
+          <pre class="job-log" id="job-log"></pre>
+          <div class="job-result hidden" id="job-result"></div>
+        </section>
+      </form>
+
+      <aside class="sidebar">
+        <section class="side-card">
+          <span class="eyebrow">HOW IT WORKS</span>
+          <h2>只关心新信号。</h2>
+          <ol class="timeline">
+            <li>
+              <span>01</span>
+              <div><strong>抓取公开源</strong><small>每 15 分钟按顺序尝试，前一个源失败才降级。</small></div>
+            </li>
+            <li>
+              <span>02</span>
+              <div><strong>保留原文</strong><small>受众描述、状态和来源链接原样写入通知，不按套餐过滤。</small></div>
+            </li>
+            <li>
+              <span>03</span>
+              <div><strong>只通知一次</strong><small>“已确认”或“已宣布”才触发，同一事件不会重复推送。</small></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="side-card side-card-tinted">
+          <span class="eyebrow">LOCAL BY DEFAULT</span>
+          <h2>你的密钥只在这台电脑上。</h2>
+          <p>这个页面由本机的一个临时服务提供，监听 <code>127.0.0.1</code>，配置写入本机的 <code>.env</code>；部署脚本再把它们同步成加密的 Cloudflare Secret。</p>
+          <div class="side-badges">
+            <span>无账号读取</span>
+            <span>无追踪脚本</span>
+            <span>可随时重新配置</span>
+          </div>
+        </section>
+
+        <section class="side-card side-card-quiet">
+          <span class="eyebrow">GOOD TO KNOW</span>
+          <ul class="fact-list">
+            <li>首次部署只建立基线，不会补发历史事件。</li>
+            <li>PushPlus 需要账号实名；邮件不需要平台实名。</li>
+            <li>Cloudflare Cron 变更最长约 15 分钟传播。</li>
+            <li>邮件授权码不是邮箱登录密码。</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Codex Reset Monitor</span>
+    <span>独立项目 · 与 OpenAI 无隶属关系</span>
+    <span>MIT License</span>
+  </footer>
+
+  <!--__SETUP_BOOTSTRAP__-->
+  <script src="/setup.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "code": "ANNOUNCED",
+  "reason": "An official reset announcement is public.",
+  "checkedAt": "2026-12-19T05:00:00.000Z",
+  "latestConfirmed": {
+    "confirmedAt": "2026-12-12T04:00:02.000Z",
+    "sourceUrl": "https://codex-reset.com/api/forecast",
+    "summary": "Most recent reset reported by codex-reset.com."
+  },
+  "latestSignal": {
+    "finding": "reset_announced",
+    "kind": "global",
+    "sourceUrl": "https://x.com/thsottiaux/status/2999000000000000002",
+    "observedAt": "2026-12-19T05:00:00.000Z",
+    "summary": "Global reset announced for later today."
+  }
+}

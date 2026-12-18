@@ -1,0 +1,49 @@
+{
+  "data": {
+    "latest_reset": {
+      "id": "3000000000000000001",
+      "reset_type": "regular",
+      "announced_at": "2026-12-12T04:09:55.000Z",
+      "text": "Happy GPT-6.3 Astra day. Reset landed.",
+      "source": {
+        "type": "x_post",
+        "author": "thsottiaux",
+        "url": "https://x.com/thsottiaux/status/3000000000000000001"
+      }
+    },
+    "scheduled_reset": {
+      "id": "3000000000000000002",
+      "status": "scheduled",
+      "reset_type": "banked",
+      "announced_at": "2026-12-18T12:00:00.000Z",
+      "scheduled_for": "2026-12-19T04:00:00.000Z",
+      "text": "A banked reset will be added for Plus, Pro and Business users.",
+      "source": {
+        "type": "x_post",
+        "author": "thsottiaux",
+        "url": "https://x.com/thsottiaux/status/3000000000000000002"
+      }
+    },
+    "active_watch": {
+      "level": "strong",
+      "reset_chance_percent": 40,
+      "forecast_window": "next 24h",
+      "observed_at": "2026-12-18T20:00:00.000Z",
+      "expires_at": "2026-12-19T20:00:00.000Z",
+      "text": "Watch signal only; not a reset event.",
+      "source": {
+        "type": "x_post",
+        "author": "thsottiaux",
+        "url": "https://x.com/thsottiaux/status/3000000000000000003"
+      }
+    },
+    "stats": {
+      "total": 77,
+      "last_reset_at": "2026-12-12T04:09:55.000Z"
+    }
+  },
+  "meta": {
+    "api_version": "v1",
+    "generated_at": "2026-12-18T18:25:38.892Z"
+  }
+}

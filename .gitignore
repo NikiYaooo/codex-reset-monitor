@@ -1,0 +1,15 @@
+node_modules/
+.preview/
+.env
+.env.*
+!.env.example
+.dev.vars
+.data/
+.wrangler/
+.wrangler-dry-run/
+.tools/
+wrangler.toml
+*.log
+.DS_Store
+Thumbs.db
+test/tmp/

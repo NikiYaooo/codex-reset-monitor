@@ -1,0 +1,48 @@
+{
+  "name": "codex-reset-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monitor public Codex reset events and notify via email, PushPlus, or Telegram. Local setup wizard and one-click Cloudflare Workers deployment.",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "chatgpt",
+    "cloudflare-workers",
+    "cron",
+    "monitor",
+    "notifications",
+    "smtp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NikiYaooo/codex-reset-monitor.git"
+  },
+  "homepage": "https://github.com/NikiYaooo/codex-reset-monitor#readme",
+  "bugs": {
+    "url": "https://github.com/NikiYaooo/codex-reset-monitor/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "run": "node run.js",
+    "dry-run": "node run.js --dry-run",
+    "simulate": "node run.js simulate",
+    "test-push": "node run.js test-push",
+    "status": "node run.js status",
+    "test": "node --test",
+    "deploy:oneclick": "node scripts/deploy.mjs",
+    "worker:dev": "wrangler dev --test-scheduled",
+    "worker:deploy": "wrangler deploy",
+    "worker:tail": "wrangler tail"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.7",
+    "worker-mailer": "^1.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.175.0"
+  }
+}

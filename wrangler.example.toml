@@ -1,0 +1,17 @@
+# 本文件是公开模板。真实配置请使用 npm run setup / npm run deploy:oneclick 生成，
+# 不要把填好 KV id 的 wrangler.toml 提交到 git。
+name = "codex-reset-monitor"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[observability]
+enabled = true
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[kv_namespaces]]
+binding = "MONITOR_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

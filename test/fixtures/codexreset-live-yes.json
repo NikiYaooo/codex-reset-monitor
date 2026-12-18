@@ -1,0 +1,17 @@
+{
+  "code": "YES",
+  "reason": "A reset was confirmed by the public source.",
+  "checkedAt": "2026-12-19T04:10:00.000Z",
+  "latestConfirmed": {
+    "confirmedAt": "2026-12-19T04:00:02.000Z",
+    "sourceUrl": "https://x.com/thsottiaux/status/2999000000000000001",
+    "summary": "Most recent reset reported by codex-reset.com."
+  },
+  "latestSignal": {
+    "finding": "reset",
+    "kind": "global",
+    "sourceUrl": "https://x.com/thsottiaux/status/2999000000000000001",
+    "observedAt": "2026-12-19T04:00:02.000Z",
+    "summary": "Reset landed for paid Codex users."
+  }
+}

@@ -4,9 +4,9 @@ import { runMonitor } from "../src/monitor.js";
 import { createMemoryStore } from "../src/storage.js";
 import { fixture, baseEnv, jsonResponse, textResponse, testLogger } from "../support/helpers.js";
 
-const DAY_1 = new Date("2026-12-19T10:00:00Z");
-const DAY_2 = new Date("2026-12-19T10:15:00Z");
-const DAY_3 = new Date("2026-12-19T10:30:00Z");
+const DAY_1 = new Date("2026-12-19T00:00:00Z");
+const DAY_2 = new Date("2026-12-19T00:15:00Z");
+const DAY_3 = new Date("2026-12-19T00:30:00Z");
 
 function idleApi() {
   return {
@@ -221,4 +221,62 @@ test("全部数据源失败时不建立基线并返回明确错误", async () =>
   assert.equal(summary.notified, 0);
   assert.equal(store.peek().initializedAt, null);
   assert.equal(store.peek().sources["codexreset-live"].consecutiveFailures, 1);
+});
+
+test("切换数据源时不补发基线前的旧事件，只通知新公告", async () => {
+  const store = createMemoryStore({
+    version: 1,
+    initializedAt: "2026-12-17T00:00:00.000Z",
+    updatedAt: "2026-12-17T00:00:00.000Z",
+    seen: {},
+    notified: {},
+    pending: [],
+    sources: {},
+    lastRun: null,
+  });
+  let pushCalls = 0;
+  const pushed = [];
+  const fetchImpl = async (url, init) => {
+    if (url === "https://codex-resets.com/api/v1/status") {
+      return jsonResponse(JSON.parse(fixture("codexresets-status.json")));
+    }
+    if (url === "https://push.test/send") {
+      pushCalls += 1;
+      pushed.push(JSON.parse(init.body));
+      return jsonResponse({ code: 200, msg: "ok" });
+    }
+    throw new Error(`Unexpected fetch ${url}`);
+  };
+  const summary = await runMonitor(
+    baseEnv({ SOURCE_ORDER: "codex-resets" }),
+    {
+      store,
+      fetchImpl,
+      sleep: async () => {},
+      logger: testLogger(),
+      now: new Date("2026-12-19T18:50:00Z"),
+    },
+  );
+  assert.equal(summary.sourceUsed, "codex-resets");
+  assert.equal(summary.baseline, false);
+  assert.equal(summary.historicalIgnored, 1);
+  assert.equal(summary.newEvents, 1);
+  assert.equal(summary.notifiableEvents, 1);
+  assert.equal(summary.notified, 1);
+  assert.equal(pushCalls, 1);
+  assert.ok(pushed[0].content.includes("已宣布"));
+  assert.ok(pushed[0].content.includes("A banked reset will be added"));
+  const state = store.peek();
+  assert.equal(
+    state.seen["codex-resets:3000000000000000001"] !== undefined,
+    true,
+  );
+  assert.equal(
+    state.notified["codex-resets:3000000000000000002"] !== undefined,
+    true,
+  );
+  assert.equal(
+    state.notified["codex-resets:3000000000000000001"] === undefined,
+    true,
+  );
 });

@@ -25,6 +25,7 @@ const DEFAULT_SUMMARY = {
   baseline: false,
   bootstrapEvents: 0,
   newEvents: 0,
+  historicalIgnored: 0,
   notifiableEvents: 0,
   notified: 0,
   pendingRetried: 0,
@@ -328,10 +329,29 @@ export async function runMonitor(env = {}, options = {}) {
     state.pending = retained;
   };
 
-  const processNewEvents = async (events) => {
+  const processNewEvents = async (events, options = {}) => {
+    const cutoffMs = options.historicalCutoff
+      ? Date.parse(options.historicalCutoff)
+      : Number.NaN;
     for (const event of events) {
       if (!event || !event.key || isSeen(event) || isPending(event)) {
         continue;
+      }
+      if (isNotifiable(event) && Number.isFinite(cutoffMs)) {
+        const reference = Date.parse(event.announcedAt || event.eventTime || "");
+        if (Number.isFinite(reference) && reference < cutoffMs) {
+          markSeen(event);
+          summary.historicalIgnored += 1;
+          logger.info("event.historical_ignored", {
+            eventKey: event.key,
+            source: event.sourceId,
+            status: event.status,
+            announcedAt: event.announcedAt,
+            eventTime: event.eventTime,
+            reason: "事件发生在监控基线建立之前；切换数据源或补查旧源时不补发历史通知",
+          });
+          continue;
+        }
       }
       summary.newEvents += 1;
       if (!isNotifiable(event)) {
@@ -393,6 +413,7 @@ export async function runMonitor(env = {}, options = {}) {
       baseline: summary.baseline,
       bootstrapEvents: summary.bootstrapEvents,
       newEvents: summary.newEvents,
+      historicalIgnored: summary.historicalIgnored,
       notifiableEvents: summary.notifiableEvents,
       notified: summary.notified,
       pendingRetried: summary.pendingRetried,
@@ -606,7 +627,9 @@ export async function runMonitor(env = {}, options = {}) {
   await retryPending();
 
   if (active && !baseline) {
-    await processNewEvents(active.events);
+    await processNewEvents(active.events, {
+      historicalCutoff: wasUninitialized ? null : state.initializedAt,
+    });
   }
 
   return finalize();

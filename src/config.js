@@ -1,7 +1,7 @@
 import { ConfigError } from "./errors.js";
 import { normalizeHttpUrl } from "./event.js";
 
-export const DEFAULT_SOURCE_ORDER = ["codexreset-live", "codex-resets", "whenaireset"];
+export const DEFAULT_SOURCE_ORDER = ["codex-resets", "codexreset-live", "whenaireset"];
 export const KNOWN_SOURCES = new Set(DEFAULT_SOURCE_ORDER);
 
 export const SMTP_PRESETS = {

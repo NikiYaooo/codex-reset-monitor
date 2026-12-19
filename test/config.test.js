@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getConfig } from "../src/config.js";
+import { DEFAULT_SOURCE_ORDER, getConfig } from "../src/config.js";
 import { createChannels } from "../src/channels/index.js";
 
 function emailEnv(overrides = {}) {
@@ -10,6 +10,14 @@ function emailEnv(overrides = {}) {
     ...overrides,
   };
 }
+
+test("默认优先使用带 scheduled_reset 公告能力的 Codex Resets", () => {
+  assert.deepEqual(DEFAULT_SOURCE_ORDER, [
+    "codex-resets",
+    "codexreset-live",
+    "whenaireset",
+  ]);
+});
 
 test("SMTP 邮件：QQ 邮箱自动推断主机、端口和 TLS", () => {
   const config = getConfig(emailEnv());

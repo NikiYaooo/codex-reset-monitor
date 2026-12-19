@@ -70,8 +70,8 @@ KV / 本地 JSON：已见 ID、已通知 ID、上一轮快照、失败状态
 
 | ID | 数据源 | 使用的公开接口 | 状态映射 | 受众字段 |
 |---|---|---|---|---|
-| `codexreset-live` | [codexreset.live](https://codexreset.live/) | `GET https://codexreset.live/api/status`；另读取 `/codex-reset-history` 表格 | 状态 API 的 `YES` → 已确认；`ANNOUNCED` → 已宣布；`ROLLING OUT` → 推送中；`NOT YET`/`NO` 不产生当前事件。历史表按行内状态文字映射 | 历史表的 `SCOPE` 列原样保存。实时 API 本身没有独立受众字段时，保留 API 说明并在通知中明确说明 |
 | `codex-resets` | [Codex Resets](https://codex-resets.com/) | `GET https://codex-resets.com/api/v1/status` | `latest_reset` → 已确认；`scheduled_reset` → 已宣布；`active_watch` 是预测信号，**不当作重置事件** | API 无独立受众字段，通知中附原始 `text` |
+| `codexreset-live` | [codexreset.live](https://codexreset.live/) | `GET https://codexreset.live/api/status`；另读取 `/codex-reset-history` 表格 | 状态 API 的 `YES` → 已确认；`ANNOUNCED` → 已宣布；`ROLLING OUT` → 推送中；`NOT YET`/`NO` 不产生当前事件。历史表按行内状态文字映射 | 历史表的 `SCOPE` 列原样保存。实时 API 本身没有独立受众字段时，保留 API 说明并在通知中明确说明 |
 | `whenaireset` | [WhenAIReset](https://whenaireset.com/) | `GET https://whenaireset.com/api/v1/openai.json?limit=30` | `type` 为 `regular`/`banked`/`paid` 等的重置记录 → 已确认；`policy` 被跳过 | API 无独立受众字段，通知中附原始 `body` |
 
 参考文档：
@@ -84,10 +84,12 @@ KV / 本地 JSON：已见 ID、已通知 ID、上一轮快照、失败状态
 默认顺序：
 
 ```text
-codexreset-live → codex-resets → whenaireset
+codex-resets → codexreset-live → whenaireset
 ```
 
 每轮运行按 `SOURCE_ORDER` 顺序尝试，**使用第一个成功返回并解析的源**。如果前一个源失败，继续尝试下一个；成功源的相关事件处理后不再请求后续源，以避免同一事件被多个源重复推送。所有已尝试源的结果都会写入日志和状态。
+
+> 2026-12-19 实测发现：`codexreset.live` 仍显示 `NOT YET` 时，`codex-resets.com` 已经通过 `scheduled_reset` 识别出 @thsottiaux 的“明天重置”公告。因此默认顺序调整为 `codex-resets` 优先，以便及时捕获“已宣布”事件；`codexreset.live` 作为备用源。配置页可以自行调整优先级。
 
 如果所有源都失败：
 
@@ -137,6 +139,8 @@ codexreset-live → codex-resets → whenaireset
 - `sources`：每个源的最后成功时间、连续失败次数、最后错误和上一轮快照。
 
 > 首次成功抓取默认只建立基线，**不会把历史事件全部推一遍**。如果希望部署时立刻收到当前已有事件，设置 `NOTIFY_EXISTING_ON_FIRST_RUN=true`，注意这可能一次推送多条历史事件。
+
+> 如果之后更换数据源，事件时间早于监控初始化时间的旧事件会被标记为已见但不补发通知；这样可以避免切换到备用源时突然收到历史事件。初始化之后发生或宣布的事件仍会正常通知。
 
 ### 4.3 推送重试和待重试队列
 
@@ -343,7 +347,7 @@ node run.js simulate
 
 | 变量 | 必填 | 默认 | 说明 |
 |---|---|---|---|
-| `SOURCE_ORDER` | 否 | `codexreset-live,codex-resets,whenaireset` | 降级顺序；只填已实现的源 ID。 |
+| `SOURCE_ORDER` | 否 | `codex-resets,codexreset-live,whenaireset` | 降级顺序；只填已实现的源 ID。 |
 | `SOURCE_TIMEOUT_MS` | 否 | `12000` | 单次源请求超时，1000–30000。 |
 | `NOTIFY_EXISTING_ON_FIRST_RUN` | 否 | `false` | 首次成功抓取时是否立即推送现有事件。 |
 | `LOCAL_STATE_FILE` | 本地 | `.data/state.json` | 本地状态文件路径。 |
@@ -585,6 +589,7 @@ curl -X POST "https://<你的-worker>.workers.dev/run" \
 - `source.history_failed`：历史页失败但实时 API 仍可用；
 - `source.persistent_failure`：同一源连续失败达到 3 次；
 - `run.baseline` / `run.bootstrap_notify_existing`；
+- `event.historical_ignored`：切换到新数据源时跳过的基线前历史事件；
 - `push.attempt_failed`：每次失败尝试、重试延迟；
 - `push.sent` / `push.failed`：渠道最终结果；
 - `notification.delivered` / `notification.queued_for_retry`；
@@ -701,7 +706,7 @@ export const mySource = {
 | 同一事件不重复通知 | 本地重复 `simulate`；状态 `seen`/`notified`；`test/monitor.test.js` 的幂等测试 |
 | 代码无账号凭证读取或硬编码密钥 | 代码只访问公开源和推送接口；Secrets 由环境变量/`wrangler secret` 注入；`.gitignore` 忽略 `.env`、`.dev.vars`、`.data/` |
 
-已执行的离线测试：`node --test`，共 28 项，覆盖适配器映射、受众保留、SMTP 配置推断、邮件渠道创建、配置页的 `.env` 校验和密钥脱敏、首次基线、状态升级、去重、源降级、推送重试、失败队列、Worker 路由鉴权。
+已执行的离线测试：`node --test`，共 30 项，覆盖适配器映射、受众保留、SMTP 配置推断、邮件渠道创建、配置页的 `.env` 校验和密钥脱敏、首次基线、切换源的历史事件过滤、状态升级、去重、源降级、推送重试、失败队列、Worker 路由鉴权。
 
 ---
 

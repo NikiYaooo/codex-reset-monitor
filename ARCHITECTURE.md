@@ -143,6 +143,8 @@ scripts/setup.mjs ──保存──▶ .env（git 忽略）
 - `initializedAt` 写入当前时间；
 - 不发送历史消息。
 
+切换数据源时，事件时间早于 `initializedAt` 的已确认/已宣布事件会写入 `seen` 并计数为 `historicalIgnored`，不补发历史通知；之后发生或宣布的事件仍按正常规则通知。`NOTIFY_EXISTING_ON_FIRST_RUN=true` 的首次运行不受此过滤。
+
 之后：
 
 - 已 `seen` 或 `pending` 的事件跳过；
@@ -287,7 +289,7 @@ Worker 状态 key：`codex-reset-monitor:state:v1`，绑定名称 `MONITOR_KV`�
 
 ## 7. 关键取舍
 
-1. **优先级降级而非全部源聚合**：避免重复通知，符合题目“按可用性降级”的意图。代价是低优先级源独有的早期信号可能被忽略；可通过 `SOURCE_ORDER` 调整。
+1. **优先级降级而非全部源聚合**：避免重复通知，符合题目“按可用性降级”的意图。默认把能识别 `scheduled_reset` 的 `codex-resets` 放在首位，因为实测 `codexreset.live` 会在公告阶段停留在 `NOT YET`；代价是低优先级源独有的其他早期信号仍可能被忽略，可通过 `SOURCE_ORDER` / 配置页调整。
 2. **首次基线不补发**：避免部署即刷屏，符合“只有新出现的事件才触发”。代价是部署前刚发生的当前事件不会首次通知。
 3. **KV 最终一致**：符合 Worker + KV 的部署约束；极端边界可能重复。文档已明确，严格语义需 D1/Durable Object。
 4. **保留原始受众**：不推断、不筛选，宁可显示“源未提供独立字段”并附原文，避免误判漏报。
